@@ -9,7 +9,7 @@ A data analysis project focused on evaluating car parking availability and capac
 ---
 
 ## Links & Project Files
-* Live Interactive Dashboard: [Open Dashboard](https://hmr-5.github.io/Car-Parking-Availability-haneen/)
+* Live Interactive Dashboard: https://car-parking-availability-haneen.netlify.app/
 * Interactive Notebook (Google Colab): [Open in Google Colab](https://colab.research.google.com/drive/1p5E35yU5E5TBHo_p43fvSLBKTvacYk8_?authuser=1#scrollTo=1al-hDSxf0Hm)
 * Dataset & Summary Workbook: `Car Parking Availability Data 2025-haneen.xlsx` (includes two sheets: Data & Analysis, and Summary & Dashboard).
 
