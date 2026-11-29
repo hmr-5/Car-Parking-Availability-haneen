@@ -45,5 +45,4 @@ Based on the recorded dataset across all registered locations:
 ---
 
 ## Notes
-* Make sure the Google Colab notebook sharing settings are set to "Anyone with the link can view" so visitors on GitHub can open it smoothly.
 * Author: Haneen
