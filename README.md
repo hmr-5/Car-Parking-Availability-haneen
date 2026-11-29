@@ -38,10 +38,5 @@ Capacity Distribution Breakdown
 * **Programming & Analysis:** Python ([Google Colab](https://colab.research.google.com/drive/1p5E35yU5E5TBHo_p43fvSLBKTvacYk8_?authuser=1#scrollTo=1al-hDSxf0Hm))
 * **Data Source & Reporting:** Microsoft Excel (`Car Parking Availability Data 2025-haneen.xlsx`)
 
- Repository Structure
-```text
-├── README.md
-├── Car Parking Availability Data 2025-haneen.xlsx
-└── [notebook_name].ipynb   # (Optional) Exported Jupyter Notebook from Google Colab
 
 
