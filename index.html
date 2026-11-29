@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ذكاء المواقف الحضرية | بوابة التحليلات الاستراتيجية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <!-- Optional SheetJS for .xlsx/.xls parsing when online; CSV/TSV works 100% offline natively -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <!-- Animated Ambient Background -->
+  <div class="bg-canvas" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <!-- Global Tooltip for Charts -->
+  <div id="chartTooltip" class="chart-tooltip" role="status" aria-live="polite"></div>
+
+  <!-- Top Navigation Portal Bar -->
+  <header class="portal-nav">
+    <div class="nav-inner">
+      <div class="brand-cluster">
+        <div class="brand-emblem" aria-hidden="true">
+          <span class="pulse-ring"></span>
+          <svg viewBox="0 0 32 32" fill="none">
+            <rect x="3" y="3" width="26" height="26" rx="7" stroke="currentColor" stroke-width="2.2" />
+            <path d="M12 23V9h5.5a4.5 4.5 0 0 1 0 9H12" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-kicker">نظام الذكاء الحضري</span>
+          <strong class="brand-name">بوابة المواقف الذكية</strong>
+        </div>
+      </div>
+
+      <nav class="nav-links" aria-label="التنقل السريع">
+        <a href="#upload-section">رفع البيانات</a>
+        <a href="#kpi-section">المؤشرات</a>
+        <a href="#charts-section">الرسومات البيانية (10)</a>
+        <a href="#pivot-section">ملخص السعات</a>
+        <a href="#table-section">الجدول التفصيلي</a>
+      </nav>
+
+      <div class="nav-status">
+        <span class="live-dot"></span>
+        <span id="datasetBadge">البيانات الافتراضية (16 موقع)</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="dashboard-shell">
+    <!-- Hero Banner (Centered & Large Typography) -->
+    <section class="hero-section reveal-on-scroll">
+      <div class="hero-pill">
+        <span class="spark-icon">✦</span>
+        <span>منصة التحليل التفاعلي والتوجيه اللحظي</span>
+      </div>
+      <h1 id="heroTitle" class="hero-title">ذكاء المواقف الحضرية: توجيه لحظي وفرص نمو مستدامة</h1>
+      <p id="heroSubtitle" class="hero-subtitle">
+        نحل مشكلة البحث عن موقف في أوقات الذروة، ونحوّل المساحات الفارغة إلى قيمة مضافة للمدينة والمستثمر.
+      </p>
+
+      <div class="hero-quick-actions">
+        <button id="scrollUploadBtn" class="btn-primary-glow" type="button">
+          <span>رفع شيت بيانات جديد</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+        </button>
+        <button id="downloadTemplateBtn" class="btn-secondary-glass" type="button">
+          <span>تحميل نموذج CSV القياسي</span>
+        </button>
+        <button id="resetDefaultBtn" class="btn-secondary-glass" type="button">
+          <span>استعادة البيانات الأساسية</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Sheet Upload & Auto-Analysis Zone -->
+    <section id="upload-section" class="upload-portal reveal-on-scroll">
+      <div class="section-header-centered">
+        <span class="section-tag">محرك التحليل التلقائي</span>
+        <h2>استيراد وتحليل شيت بيانات جديد</h2>
+        <p>ارفع ملف CSV أو Excel بنفس أعمدة الجدول ليتم قراءة البيانات وتحديث جميع المؤشرات والرسومات العشرة تلقائياً</p>
+      </div>
+
+      <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="منطقة رفع ملف البيانات">
+        <input id="fileInput" type="file" accept=".csv,.tsv,.txt,.xlsx,.xls" hidden />
+        <div class="drop-zone-visual">
+          <div class="upload-orbit">
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M14 32h20a8 8 0 0 0 1.4-15.88A11 11 0 0 0 13.5 14a9 9 0 0 0 .5 18Z" />
+              <path d="M24 38V22m0 0-5 5m5-5 5 5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+        </div>
+        <h3 class="drop-title">اسحب وأفلت الشيت هنا أو اضغط لاختيار الملف</h3>
+        <p class="drop-desc">
+          يدعم صيغ <strong>CSV / TSV</strong> (تعمل بدون إنترنت) وصيغ <strong>XLSX / XLS</strong> — يتعرف تلقائياً على الأعمدة:
+          رقم الموقف، الموقع الجغرافي، الأسعار، عدد أماكن الوقوف، تصنيف السعة، ونسبة المساهمة.
+        </p>
+        <div id="uploadFeedback" class="upload-feedback" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- KPI Indicator Cards -->
+    <section id="kpi-section" class="kpi-section reveal-on-scroll">
+      <div class="section-header-centered">
+        <span class="section-tag">مؤشرات الأداء الرئيسية</span>
+        <h2>لوحة المؤشرات الذكية</h2>
+        <p>قراءة شاملة ولحظية للسعة الاستيعابية وتوزيع المواقف عبر الشبكة الحضرية</p>
+      </div>
+
+      <div id="kpiGrid" class="kpi-grid">
+        <!-- Populated dynamically by app.js -->
+      </div>
+    </section>
+
+    <!-- 10 Distinct Analytical Charts -->
+    <section id="charts-section" class="charts-section">
+      <div class="section-header-centered reveal-on-scroll">
+        <span class="section-tag">الذكاء البصري المتقدم</span>
+        <h2>10 تحليلات بيانية مختلفة لأعمدة الجدول</h2>
+        <p>عشرة أنماط بصرية متنوعة تستعرض السعة، المساهمة، الترتيب، التركز، الفئات، والتوزيع الجغرافي والرقمي</p>
+      </div>
+
+      <div class="charts-grid">
+        <!-- Chart 1: Vertical Gradient Bar -->
+        <article class="chart-card chart-wide reveal-on-scroll" data-chart="bar">
+          <div class="chart-header">
+            <span class="chart-num">01</span>
+            <h3>توزيع السعة الاستيعابية لكل موقف</h3>
+            <p>مقارنة عدد أماكن وقوف السيارات عبر جميع المواقف مع خط المتوسط العام</p>
+          </div>
+          <div class="chart-canvas-wrap">
+            <canvas id="chart1"></canvas>
+          </div>
+          <div class="chart-footer-insight" id="insight1"></div>
+        </article>
+
+        <!-- Chart 2: Donut Chart -->
+        <article class="chart-card reveal-on-scroll" data-chart="donut">
+          <div class="chart-header">
+            <span class="chart-num">02</span>
+            <h3>توزيع السعة حسب التصنيف</h3>
+            <p>حصة كل فئة (سعة عالية / متوسطة / منخفضة) من إجمالي الأماكن</p>
+          </div>
+          <div class="chart-canvas-wrap">
+            <canvas id="chart2"></canvas>
+          </div>
+          <div class="chart-footer-insight" id="insight2"></div>
+        </article>
+
+        <!-- Chart 3: Area Line Chart -->
+        <article class="chart-card reveal-on-scroll" data-chart="area">
+          <div class="chart-header">
+            <span class="chart-num">03</span>
+            <h3>منحنى نسبة المساهمة والمؤشر الفعلي</h3>
+            <p>مقارنة عمود نسبة المساهمة المسجلة مع النسبة الفعلية المحسوبة من الإجمالي</p>
+          </div>
+          <div class="chart-canvas-wrap">
+            <canvas id="chart3"></canvas>
+          </div>
+          <div class="chart-footer-insight" id="insight3"></div>
+        </article>
+
+        <!-- Chart 4: Horizontal Ranked Bars -->
+        <article class="chart-card reveal-on-scroll" data-chart="ranked">
+          <div class="chart-header">
+            <span class="chart-num">04</span>
+            <h3>الترتيب التنازلي للمواقف الأكبر</h3>
+            <p>تصنيف المواقف من الأعلى سعةً إلى الأقل لاكتشاف المحاور الرئيسية</p>
+          </div>
+          <div class="chart-canvas-wrap tall">
+            <canvas id="chart4"></canvas>
+          </div>
+          <div class="chart-footer-insight" id="insight4"></div>
+        </article>
+
+        <!-- Chart 5: Polar Area / Coxcomb -->
+        <article class="chart-card reveal-on-scroll" data-chart="polar">
+          <div class="chart-header">
+            <span class="chart-num">05</span>
+            <h3>المخطط القطبي لفئات السعة</h3>
+            <p>توازن عدد المواقع مقابل إجمالي السعة لكل فئة في عرض قطبي</p>
+          </div>
+          <div class="chart-canvas-wrap tall">
+            <canvas id="chart5"></canvas>
+          </div>
+          <div class="chart-footer-insight" id="insight5"></div>
+        </article>
+
+        <!-- Chart 6: Radar / Spider -->
+        <article class="chart-card reveal-on-scroll" data-chart="radar">
+          <div class="chart-header">
+            <span class="chart-num">06</span>
+            <h3>الرادار متعدد الأبعاد للفئات</h3>
+            <p>تحليل خماسي الأبعاد: عدد المواقع، الإجمالي، المتوسط، الذروة، والنسبة</p>
+          </div>
+          <div class="chart-canvas-wrap">
+            <canvas id="chart6"></canvas>
+          </div>
+          <div class="chart-footer-insight" id="insight6"></div>
+        </article>
+
+        <!-- Chart 7: Bubble Scatter -->
+        <article class="chart-card reveal-on-scroll" data-chart="bubble">
+          <div class="chart-header">
+            <span class="chart-num">07</span>
+            <h3>مخطط الفقاعات: السعة مقابل المساهمة</h3>
+            <p>علاقة حجم الموقف بنسبة مساهمته مع تمييز الأسعار والتصنيف</p>
+          </div>
+          <div class="chart-canvas-wrap">
+            <canvas id="chart7"></canvas>
+          </div>
+          <div class="chart-footer-insight" id="insight7"></div>
+        </article>
+
+        <!-- Chart 8: Pareto Combo Chart -->
+        <article class="chart-card chart-wide reveal-on-scroll" data-chart="pareto">
+          <div class="chart-header">
+            <span class="chart-num">08</span>
+            <h3>تحليل باريتو التراكمي (قاعدة 80/20)</h3>
+            <p>الأعمدة تمثل سعة كل موقف والمنحنى الذهبي الأخضر يوضح التراكم المئوي للسعة</p>
+          </div>
+          <div class="chart-canvas-wrap">
+            <canvas id="chart8"></canvas>
+          </div>
+          <div class="chart-footer-insight" id="insight8"></div>
+        </article>
+
+        <!-- Chart 9: Multi-Ring Radial Gauge -->
+        <article class="chart-card reveal-on-scroll" data-chart="gauge">
+          <div class="chart-header">
+            <span class="chart-num">09</span>
+            <h3>مقياس الحلقات لمؤشرات الكفاءة</h3>
+            <p>حصة السعة العالية، نسبة المجانية، استحواذ أكبر 3 مواقع، ومؤشر التشتت</p>
+          </div>
+          <div class="chart-canvas-wrap">
+            <canvas id="chart9"></canvas>
+          </div>
+          <div class="chart-footer-insight" id="insight9"></div>
+        </article>
+
+        <!-- Chart 10: Treemap / Density Matrix -->
+        <article class="chart-card reveal-on-scroll" data-chart="treemap">
+          <div class="chart-header">
+            <span class="chart-num">10</span>
+            <h3>خريطة المساحات النسبية (Treemap)</h3>
+            <p>تمثيل مساحي متناسب لحجم كل موقف ضمن البنية الحضرية الكاملة</p>
+          </div>
+          <div class="chart-canvas-wrap">
+            <canvas id="chart10"></canvas>
+          </div>
+          <div class="chart-footer-insight" id="insight10"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Pivot Summary Section -->
+    <section id="pivot-section" class="pivot-section reveal-on-scroll">
+      <div class="section-header-centered">
+        <span class="section-tag">الجدول المحوري الديناميكي</span>
+        <h2>ملخص المواقف حسب فئة السعة</h2>
+        <p>تجميع تلقائي للفئات يوضح عدد المواقع وإجمالي الأماكن ومتوسط السعة ونسبتها من الإجمالي العام</p>
+      </div>
+      <div id="pivotCards" class="pivot-grid"></div>
+    </section>
+
+    <!-- Detailed Interactive Data Table -->
+    <section id="table-section" class="table-section reveal-on-scroll">
+      <div class="section-header-centered">
+        <span class="section-tag">قاعدة البيانات التفصيلية</span>
+        <h2>سجل المواقف والخرائط التفاعلية</h2>
+        <p>ابحث أو رشّح حسب التصنيف وافتح الموقع الجغرافي مباشرة عبر خرائط جوجل</p>
+      </div>
+
+      <div class="table-controls">
+        <div class="search-box">
+          <input id="searchInput" type="search" placeholder="ابحث برقم الموقف أو التصنيف..." aria-label="بحث في المواقف" />
+        </div>
+        <div class="filter-pills" id="filterPills" role="group" aria-label="تصفية حسب السعة">
+          <button class="filter-pill active" data-filter="all" type="button">الكل</button>
+          <button class="filter-pill" data-filter="سعة عالية" type="button">سعة عالية</button>
+          <button class="filter-pill" data-filter="سعة متوسطة" type="button">سعة متوسطة</button>
+          <button class="filter-pill" data-filter="سعة منخفضة" type="button">سعة منخفضة</button>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>رقم الموقف</th>
+                <th>الموقع الجغرافي</th>
+                <th>الأسعار (ر.س)</th>
+                <th>عدد أماكن الوقوف</th>
+                <th>تصنيف السعة</th>
+                <th>المساهمة المسجلة</th>
+                <th>الحصة الفعلية (%)</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+            <tfoot id="tableFoot"></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="portal-footer">
+    <p>بوابة ذكاء المواقف الحضرية — نظام تحليلات تفاعلي متكامل بتصميم أزرق داكن ودرجات الأزرق والأبيض</p>
+  </footer>
+</body>
+</html>
